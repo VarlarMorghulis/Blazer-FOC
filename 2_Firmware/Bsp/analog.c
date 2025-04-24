@@ -17,7 +17,7 @@ void Current_Cal(void)
 	   CurrentOffset.B_Offset<1948 || CurrentOffset.B_Offset>2148 ||
 	   CurrentOffset.C_Offset<1948 || CurrentOffset.C_Offset>2148	)
 	{
-		Set_ErrorNow(CurrentOffset_Error);
+		//Set_ErrorNow(CurrentOffset_Error);
 	}
 	
 	else

@@ -16,14 +16,18 @@ void Clear_RunningData(void)
 	MotorControl.iqRef		 = 0.0f;
 	MotorControl.speedRef    = 0.0f;
 	MotorControl.speedShadow = 0.0f;
+	MotorControl.posShadow   = 0.0f;
+	
+	MotorControl.posRefUpdated = false;
+	MotorControl.isReachTargetPos = false;
 	
 	FOC.Id     = 0.0f;
 	FOC.Iq     = 0.0f;
 	FOC.Vd_int = 0.0f;
 	FOC.Vq_int = 0.0f;
 	
+	PID_Speed.error		   = 0.0f;
 	PID_Speed.error_sum    = 0.0f;
-	PID_Position.error_sum = 0.0f;
 }
 
 void Stop_PWM_Generate(void)

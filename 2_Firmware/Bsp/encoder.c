@@ -279,9 +279,9 @@ float Encoder_GetElePhase(void)
 	return Encoder.phase;
 }
 
-float Encoder_GetMecPhase(void)
+float Encoder_GetMecPos(void)
 {
-	return Encoder.pos;
+	return Encoder.pos * _2PI;
 }
 
 

@@ -60,15 +60,15 @@ typedef struct
 	float current_limit;
 	float speed_limit;
 	
-	float speedAcc;
-	float speedDec;
-	
 	float idRef;
 	float id_Kp;
 	float id_Ki;
 	float iqRef;
 	float iq_Kp;
 	float iq_Ki;
+	
+	float Acc;
+	float Dec;
 	
 	bool isUseSpeedRamp;
 	bool isUseZeroSpeedTorqueMaintain;
@@ -77,7 +77,11 @@ typedef struct
 	float speed_Kp;
 	float speed_Ki;
 	
+	bool posRefUpdated;
+	bool isReachTargetPos;
+	float pos_error_window;
 	float posRef;
+	float posShadow;
 	float pos_Kp;
 	float pos_Ki;
 	

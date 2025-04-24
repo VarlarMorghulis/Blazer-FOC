@@ -2,6 +2,7 @@
 #define __FOC_UTILS_H__
 
 #include "main.h"
+#include <arm_math.h> 
 
 #define _PI 			3.1415926536f
 #define _PI_2 			1.5707963268f
@@ -36,5 +37,8 @@ float fast_sq(float x);
 float fast_max(float x,float y);
 float fast_min(float x,float y);
 float fast_atan2(float y, float x);
+float fast_sqrt(float x);
+float sign_hard(float x);
+float copy_sign(float x, float y);
 
 #endif

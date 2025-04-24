@@ -1,5 +1,5 @@
-#ifndef __INTERFACE_UART_H__
-#define __INTERFACE_UART_H__
+#ifndef __INTERFACE_USB_H__
+#define __INTERFACE_USB_H__
 
 #include "common_inc.h"
 

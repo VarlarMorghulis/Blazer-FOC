@@ -39,12 +39,13 @@
 #include "foc_pid.h"
 #include "foc_reminder.h"
 #include "foc_utils.h"
+#include "foc_traptraj.h"
 #include "foc_run.h"
 #include "foc_task.h"
 
 /*Communication*/
 #include "interface_can.h"
-#include "interface_uart.h"
+#include "interface_usb.h"
 
 /*System*/
 #include "board_config.h"

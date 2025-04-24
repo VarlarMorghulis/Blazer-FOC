@@ -94,6 +94,7 @@ float fast_min(float x,float y)
 {
 	return (((x) < (y)) ? (x) : (y));
 }
+
 /**
    * @brief  快速反正切函数
    * @param  y x
@@ -121,6 +122,26 @@ float fast_atan2(float y, float x)
     }
 }
 
+float fast_sqrt(float x) 
+{
+	float val;
+	arm_sqrt_f32(x, &val);
+	return val;
+}
 
+float sign_hard(float x)
+{
+	if(x < 0 )
+		return -1;
+	else
+		return 1;
+}
 
+float copy_sign(float x, float y)
+{
+	if(y >= 0)
+		return x;
+	else 
+		return -x;
+}
 

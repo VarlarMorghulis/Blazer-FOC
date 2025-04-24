@@ -27,6 +27,9 @@ void MotorControl_Init(void)
 	MotorControl.calib_current = 7.0f;
 	//MotorControl.current_limit = 30.0f;
 	MotorControl.speed_limit   = 100.0f;
+	
+	MotorControl.motor_pole_pairs = 7;
+	
 }
 
 /**
@@ -64,7 +67,7 @@ void FOC20kHzIRQHandler(void)
 		break;
 		
 		case Position_Mode:
-			
+			Task_Position_Mode();
 		break;
 		
 		case Calib_Motor_R_L_Flux:

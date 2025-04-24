@@ -72,8 +72,6 @@ void Encoder_Update(void);
 float Encoder_GetEleVel(void);
 float Encoder_GetMecVel(void);
 float Encoder_GetElePhase(void);
-float Encoder_GetMecPhase(void);
-
-void ABZ_Resolution_Init(void);
+float Encoder_GetMecPos(void);
 
 #endif

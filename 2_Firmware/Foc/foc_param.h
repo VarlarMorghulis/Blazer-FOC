@@ -33,8 +33,8 @@ typedef struct
 	float calib_current;
 	float current_limit;
 	float speed_limit;
-	float speedAcc;
-	float speedDec;
+	float Acc;
+	float Dec;
 	
 	float can_hb;
 }InterfaceParam_TypeDef;

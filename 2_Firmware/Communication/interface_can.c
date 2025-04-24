@@ -251,18 +251,18 @@ void ReceiveMessage_Update(CAN_PARAM_ID param_id, float data)
 			
 		case CAN_SET_ACC:
 			if(data >= 0.0f && data <=1000.0f)
-				MotorControl.speedAcc = data;
+				MotorControl.Acc = data;
 		break;
 		case CAN_GET_ACC:
-			SendMessage_Update(CAN_GET_ACC, MotorControl.speedAcc);
+			SendMessage_Update(CAN_GET_ACC, MotorControl.Acc);
 		break;
 		
 		case CAN_SET_DEC:
 			if(data >= 0.0f && data <= 1000.0f)
-				MotorControl.speedDec = data;
+				MotorControl.Dec = data;
 		break;
 		case CAN_GET_DEC:
-			SendMessage_Update(CAN_GET_DEC, MotorControl.speedDec);
+			SendMessage_Update(CAN_GET_DEC, MotorControl.Dec);
 		break;
 		
 		case CAN_SET_SPEED_KP:

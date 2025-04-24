@@ -9,5 +9,5 @@ void Sensored_Positionloop(void);
 
 void Task_Current_Mode(void);
 void Task_Speed_Mode(void);
-
+void Task_Position_Mode(void);
 #endif

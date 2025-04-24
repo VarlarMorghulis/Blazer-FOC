@@ -12,6 +12,7 @@ PID_TypeDef PID_Position=
 
 extern MotorControl_TypeDef MotorControl;
 extern Encoder_TypeDef Encoder;
+extern Traj_TypeDef Traj;
 
 uint8_t speed_to_pos;
 uint8_t spdloop_state = Speed_Mode;
@@ -78,7 +79,7 @@ void Sensored_Speedloop(void)
 //	
 //	spdloop_laststate=spdloop_state;
 	
-	if(MotorControl.speedAcc == 0.0f || MotorControl.speedDec == 0.0f)
+	if(MotorControl.Acc == 0.0f || MotorControl.Dec == 0.0f)
 		MotorControl.isUseSpeedRamp = 0;
 	else
 		MotorControl.isUseSpeedRamp = 1;
@@ -88,13 +89,13 @@ void Sensored_Speedloop(void)
 	{
 		if(MotorControl.speedRef > MotorControl.speedShadow)
 		{
-			MotorControl.speedShadow += MotorControl.speedAcc * _2PI * Speed_Ts;
+			MotorControl.speedShadow += MotorControl.Acc * _2PI * Speed_Ts;
 			if(MotorControl.speedShadow > MotorControl.speedRef)
 				MotorControl.speedShadow = MotorControl.speedRef;
 		}
 		else if(MotorControl.speedRef < MotorControl.speedShadow)
 		{
-			MotorControl.speedShadow -= MotorControl.speedDec * _2PI * Speed_Ts;
+			MotorControl.speedShadow -= MotorControl.Dec * _2PI * Speed_Ts;
 			if(MotorControl.speedShadow < MotorControl.speedRef)
 				MotorControl.speedShadow = MotorControl.speedRef;			
 		}
@@ -155,7 +156,7 @@ void Task_Speed_Mode(void)
 	
 	if(++speedloop_count >= 2)
 	{
-		if(MotorControl.speedAcc == 0.0f || MotorControl.speedDec == 0.0f)
+		if(MotorControl.Acc == 0.0f || MotorControl.Dec == 0.0f)
 			MotorControl.isUseSpeedRamp = 0;
 		else
 			MotorControl.isUseSpeedRamp = 1;
@@ -165,13 +166,13 @@ void Task_Speed_Mode(void)
 		{
 			if(MotorControl.speedRef > MotorControl.speedShadow)
 			{
-				MotorControl.speedShadow += MotorControl.speedAcc * _2PI * Speed_Ts;
+				MotorControl.speedShadow += MotorControl.Acc * _2PI * Speed_Ts;
 				if(MotorControl.speedShadow > MotorControl.speedRef)
 					MotorControl.speedShadow = MotorControl.speedRef;
 			}
 			else if(MotorControl.speedRef < MotorControl.speedShadow)
 			{
-					MotorControl.speedShadow -= MotorControl.speedDec * _2PI * Speed_Ts;
+					MotorControl.speedShadow -= MotorControl.Dec * _2PI * Speed_Ts;
 					if(MotorControl.speedShadow < MotorControl.speedRef)
 						MotorControl.speedShadow = MotorControl.speedRef;			
 			}
@@ -194,5 +195,56 @@ void Task_Speed_Mode(void)
 
 void Task_Position_Mode(void)
 {
+	static int speedloop_count;
+	static int positionloop_count;
 	
+	float pos = Encoder_GetMecPos();
+	float phase = Encoder_GetElePhase();
+	float phase_vel = Encoder_GetEleVel();
+
+	if(++positionloop_count >= 4)
+	{
+		if(MotorControl.posRefUpdated == true)
+		{
+			/*清空位置更新标志位*/
+			MotorControl.posRefUpdated = false;
+			/*轨迹规划*/
+			TRAJ_plan(MotorControl.posRef,
+					  MotorControl.posShadow,
+					  MotorControl.speedShadow,
+					  MotorControl.speed_limit,
+					  MotorControl.Acc, 
+					  MotorControl.Dec);
+		}
+		
+		/*与设定位置的误差在容许范围内*/
+		if(fast_abs(pos - MotorControl.posRef) <= MotorControl.pos_error_window)
+			MotorControl.isReachTargetPos = true;
+			
+		TRAJ_eval();
+		MotorControl.posShadow = Traj.Y;
+		MotorControl.speedShadow = Traj.Yd;
+		
+		positionloop_count = 0;
+	}
+	
+	if(++speedloop_count >= 2)
+	{
+		float pos_err = MotorControl.posShadow - pos;
+		
+		PID_Speed.ref_value   = MotorControl.speedShadow;
+		PID_Speed.ref_value  += MotorControl.pos_Kp * pos_err;
+		PID_Speed.ref_value   = _constrain(PID_Speed.ref_value, -MotorControl.speed_limit, MotorControl.speed_limit);
+		
+		PID_Speed.samp_value = phase_vel / (float)MotorControl.motor_pole_pairs;
+
+		PID_Speed.Kp = MotorControl.speed_Kp;
+		PID_Speed.Ki = MotorControl.speed_Ki;
+		
+		MotorControl.iqRef = Speed_PI_Ctrl(&PID_Speed) * MotorControl.current_limit;
+	
+		speedloop_count = 0;
+	}
+	
+	FOC_Current(MotorControl.idRef, MotorControl.iqRef, phase, phase_vel);
 }

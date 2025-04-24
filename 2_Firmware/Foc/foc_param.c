@@ -33,8 +33,8 @@ void Param_Return_Default(void)
 	MotorControl.calib_current 			= 15.0f;
 	MotorControl.current_limit 			= 30.0f;
 	MotorControl.speed_limit   			= 200.0f;
-	MotorControl.speedAcc      			= 50.0f;
-	MotorControl.speedDec      			= 50.0f;
+	MotorControl.Acc      			    = 50.0f;
+	MotorControl.Dec      			    = 50.0f;
 	
 	CANMsg.can_hb_set 					= 500;
 	
@@ -77,8 +77,8 @@ void Param_Upload(void)
 	InterfaceParam.calib_current 		  = MotorControl.calib_current;
 	InterfaceParam.current_limit 		  = MotorControl.current_limit;
 	InterfaceParam.speed_limit 			  = MotorControl.speed_limit;
-	InterfaceParam.speedAcc 			  = MotorControl.speedAcc;
-	InterfaceParam.speedDec 			  = MotorControl.speedDec;
+	InterfaceParam.Acc 			 		  = MotorControl.Acc;
+	InterfaceParam.Dec 			  		  = MotorControl.Dec;
 	
 	InterfaceParam.can_hb 				  = (float)CANMsg.can_hb_set;
 }
@@ -119,8 +119,8 @@ void Param_Download(void)
 	MotorControl.calib_current 			= InterfaceParam.calib_current;
 	MotorControl.current_limit 			= InterfaceParam.current_limit;
 	MotorControl.speed_limit   			= InterfaceParam.speed_limit;
-	MotorControl.speedAcc      			= InterfaceParam.speedAcc;
-	MotorControl.speedDec      			= InterfaceParam.speedDec;
+	MotorControl.Acc      				= InterfaceParam.Acc;
+	MotorControl.Dec      				= InterfaceParam.Dec;
 	
 	CANMsg.can_hb_set 					= (int32_t)InterfaceParam.can_hb;
 }
