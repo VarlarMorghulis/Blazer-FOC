@@ -41,6 +41,9 @@ void FOC_SVM(float alpha, float beta, float *tA, float *tB, float *tC ,int32_t *
 void FOC_Voltage(float Vd_set, float Vq_set, float phase);
 void FOC_Current(float Id_set, float Iq_set, float phase, float phase_vel);
 
+void Set_A_Duty(float duty);
+void Set_B_Duty(float duty);
+void Set_C_Duty(float duty);
 void PWM_TurnOnHighSides(void);
 void PWM_TurnOnLowSides(void);
 #endif

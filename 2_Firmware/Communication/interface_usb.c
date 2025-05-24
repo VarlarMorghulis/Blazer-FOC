@@ -5,18 +5,18 @@ Frame_TypeDef Frame_t=
 	.tail = 0x7F800000//结束帧为固定的4个字节
 };
 
-extern FOC_TypeDef FOC;
 extern MotorControl_TypeDef MotorControl;
 extern Encoder_TypeDef Encoder;
-
+extern FOC_TypeDef FOC;
 void Vofa_Upload(void)
 {	
-	Frame_t.fdata[0] = (float)ADC1->JDR1;
-	Frame_t.fdata[1] = (float)ADC1->JDR2;
-	Frame_t.fdata[2] = (float)ADC1->JDR3;
-	Frame_t.fdata[3] = FOC.Ia;
-	Frame_t.fdata[4] = FOC.Ib;
-	Frame_t.fdata[5] = FOC.Ic;
+	Frame_t.fdata[0] = MotorControl.ia;
+	Frame_t.fdata[1] = MotorControl.ib;
+	Frame_t.fdata[2] = MotorControl.ic;
+	Frame_t.fdata[3] = TIM1->CCR1;
+	Frame_t.fdata[4] = TIM1->CCR2;
+	Frame_t.fdata[5] = TIM1->CCR3;
+	Frame_t.fdata[6] = Encoder.raw;
 //	Frame_t.fdata[6]=FOC.Ibus_filt;
 //	Frame_t.fdata[7]=SPI_Encoder_t.velocity;
 //	Frame_t.fdata[8]=PID_Position.ref_value;

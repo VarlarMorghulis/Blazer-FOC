@@ -20,7 +20,11 @@ void Task_Calib_R_L_Flux(void)
     // R
     static const float     kI           = 2.0f;
     static const uint32_t num_R_cycles = FOC_FREQ * 2;
-
+	static float duty;
+	static uint32_t R_count;
+	static float R_voltage[3];
+	static float R_current[3];
+	
     // L
     static float           Ialphas[2];
     static float           voltages[2];
@@ -69,6 +73,7 @@ void Task_Calib_R_L_Flux(void)
 			   CurrentOffset.C_Offset < 2028 || CurrentOffset.C_Offset > 2068	)
 			{
 				Set_ErrorNow(CurrentOffset_Error);
+				CalibStep = CS_MOTOR_R_START;
 			}
 			else
 			{
@@ -79,27 +84,158 @@ void Task_Calib_R_L_Flux(void)
 		
 		case CS_MOTOR_R_START:
 			loop_count  = 0;
-			voltages[0] = 0.0f;
-			CalibStep  = CS_MOTOR_R_LOOP;
+			R_voltage[0] = 0.0f;
+			R_voltage[1] = 0.0f;
+			R_voltage[2] = 0.0f;
+			R_current[0] = 0.0f;
+			R_current[1] = 0.0f;
+		    R_current[2] = 0.0f;
+			CalibStep  = CS_MOTOR_RA_LOOP;
 		break;
 		
-		case CS_MOTOR_R_LOOP:
-			voltages[0] += kI * FOC_PERIOD * (MotorControl.calib_current - MotorControl.ia);
-
-			// Test voltage along phase A
-			FOC_Voltage(voltages[0], 0, 0);
-
-			if (loop_count >= num_R_cycles) 
+		case CS_MOTOR_RA_LOOP:
+			if(fast_abs(MotorControl.ia) < MotorControl.calib_current)
 			{
-				PWM_TurnOnLowSides();
-				CalibStep = CS_MOTOR_R_END;
+				/*每隔一段时间增加占空比,加大导通程度*/
+				if(time >= 0.01f)
+				{
+					duty += 0.0001f;
+					Set_A_Duty(duty);
+					Set_B_Duty(0.0f);
+					Set_C_Duty(0.0f);
+					
+					loop_count = 0;
+				}
+				
+				if(duty >= 1)
+				{
+					Set_ErrorNow(Large_Phase_Resistance);
+					loop_count = 0;
+				}
+				
 			}
+			else
+			{
+				if(++R_count <= 10000)
+				{
+					R_voltage[0] += MotorControl.vbus * duty;
+					R_current[0] += fast_abs(MotorControl.ia);
+				}
+
+				else
+				{
+					R_voltage[0] = R_voltage[0] / 10000.0f;
+					R_current[0] = R_current[0] / 10000.0f;
+					R_count = 0;
+					duty = 0.0f;
+					PWM_TurnOnLowSides();
+					CalibStep = CS_MOTOR_RB_LOOP;
+					loop_count = 0;
+				}
+
+			}
+				
 		break;
 		
-		case CS_MOTOR_R_END:
-			MotorControl.motor_phase_resistance = (voltages[0] / MotorControl.calib_current) * 2.0f / 3.0f;
+		case CS_MOTOR_RB_LOOP:
+			if(fast_abs(MotorControl.ib) < MotorControl.calib_current)
+			{
+				/*每隔一段时间增加占空比,加大导通程度*/
+				if(time >= 0.01f)
+				{
+					duty += 0.0001f;
+					Set_B_Duty(duty);
+					Set_A_Duty(0.0f);
+					Set_C_Duty(0.0f);
+					
+					loop_count = 0;
+				}
+				
+				if(duty >= 1)
+				{
+					Set_ErrorNow(Large_Phase_Resistance);
+					loop_count = 0;
+				}
+				
+			}
+			else
+			{
+				if(++R_count <= 10000)
+				{
+					R_voltage[1] += MotorControl.vbus * duty;
+					R_current[1] += fast_abs(MotorControl.ib);
+				}
+
+				else
+				{
+					R_voltage[1] = R_voltage[1] / 10000.0f;
+					R_current[1] = R_current[1] / 10000.0f;
+					R_count = 0;
+					duty = 0.0f;
+					PWM_TurnOnLowSides();
+					CalibStep = CS_MOTOR_RC_LOOP;
+					loop_count = 0;
+				}
+			}
+				
+		break;
 			
-			if(MotorControl.motor_phase_resistance > 0.15f)
+		case CS_MOTOR_RC_LOOP:
+			if(fast_abs(MotorControl.ic) < MotorControl.calib_current)
+			{
+				/*每隔一段时间增加占空比,加大导通程度*/
+				if(time >= 0.01f)
+				{
+					duty += 0.0001f;
+					Set_C_Duty(duty);
+					Set_A_Duty(0.0f);
+					Set_B_Duty(0.0f);
+					
+					loop_count = 0;
+				}
+				
+				if(duty >= 1)
+				{
+					Set_ErrorNow(Large_Phase_Resistance);
+					loop_count = 0;
+				}
+				
+			}
+			else
+			{
+				if(++R_count <= 10000)
+				{
+					R_voltage[2] += MotorControl.vbus * duty;
+					R_current[2] += fast_abs(MotorControl.ic);
+				}
+
+				else
+				{
+					R_voltage[2] = R_voltage[2] / 10000.0f;
+					R_current[2] = R_current[2] / 10000.0f;
+					R_count = 0;
+					duty = 0.0f;
+					PWM_TurnOnLowSides();
+					CalibStep = CS_MOTOR_R_END;
+					loop_count = 0;
+				}
+			}
+				
+		break;
+			
+		case CS_MOTOR_R_END:
+			/*8mR为MOSFET Rdson补偿*/
+			MotorControl.motor_phase_resistance = 
+			(R_voltage[0] + R_voltage[1] + R_voltage[2]) / (R_current[0] + R_current[1] + R_current[2]) * 2.0f / 3.0f - 0.008f;
+			
+			R_voltage[0] = 0.0f;
+			R_voltage[1] = 0.0f;
+			R_voltage[2] = 0.0f;
+			R_current[0] = 0.0f;
+			R_current[1] = 0.0f;
+		    R_current[2] = 0.0f;
+		
+			if(MotorControl.motor_phase_resistance > 0.2f)
 			{
 				Set_ErrorNow(Large_Phase_Resistance);
 			}

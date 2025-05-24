@@ -152,12 +152,11 @@ void Encoder_Update(void)
 	
 	if(Encoder.raw == 0 || Encoder.raw == 1 || Encoder.raw == Encoder.cpr || Encoder.raw == Encoder.cpr - 1)
 	{
-		if(++ encoderdisconnect_count >= 200)
+		if(++ encoderdisconnect_count >= 400)
 		{
 			if(MotorControl.ModeNow == Calib_EncoderOffset || 
 			   MotorControl.ModeNow == Current_Mode ||
-  			   MotorControl.ModeNow == Speed_Mode ||
-			   MotorControl.ModeNow == Position_Mode)
+  			   MotorControl.ModeNow == Speed_Mode)
 			{
 				Set_ErrorNow(Encoder_Error);
 			}

@@ -170,20 +170,6 @@ void FOC_SVM(float alpha, float beta, float *tA, float *tB, float *tC ,int32_t *
     }
 }
 
-static inline void Set_A_Duty(uint16_t Tcmp)
-{
-	TIM1->CCR1 = Tcmp;
-}
-
-static inline void Set_B_Duty(uint16_t Tcmp)
-{
-	TIM1->CCR2 = Tcmp;
-}
-static inline void Set_C_Duty(uint16_t Tcmp)
-{
-	TIM1->CCR3 = Tcmp;
-}
-
 void FOC_Voltage(float Vd_set, float Vq_set, float phase)
 {
 	FOC.Ia = MotorControl.ia;
@@ -220,9 +206,9 @@ void FOC_Voltage(float Vd_set, float Vq_set, float phase)
 
 	FOC_SVM(FOC.mod_alpha, FOC.mod_beta, &FOC.dtc_a, &FOC.dtc_b, &FOC.dtc_c, &FOC.sector);
 	
-	Set_A_Duty((uint16_t)(FOC.dtc_a * (float)PWM_TIM_PERIOD));
-	Set_B_Duty((uint16_t)(FOC.dtc_b * (float)PWM_TIM_PERIOD));
-	Set_C_Duty((uint16_t)(FOC.dtc_c * (float)PWM_TIM_PERIOD));
+	Set_A_Duty(FOC.dtc_a);
+	Set_B_Duty(FOC.dtc_b);
+	Set_C_Duty(FOC.dtc_c);
 }
 
 void FOC_Current(float Id_set, float Iq_set, float phase, float phase_vel)
@@ -278,9 +264,24 @@ void FOC_Current(float Id_set, float Iq_set, float phase, float phase_vel)
 	
 	FOC_SVM(FOC.mod_alpha, FOC.mod_beta, &FOC.dtc_a, &FOC.dtc_b, &FOC.dtc_c, &FOC.sector);
 	
-	Set_A_Duty((uint16_t)(FOC.dtc_a * (float)PWM_TIM_PERIOD));
-	Set_B_Duty((uint16_t)(FOC.dtc_b * (float)PWM_TIM_PERIOD));
-	Set_C_Duty((uint16_t)(FOC.dtc_c * (float)PWM_TIM_PERIOD));
+	Set_A_Duty(FOC.dtc_a);
+	Set_B_Duty(FOC.dtc_b);
+	Set_C_Duty(FOC.dtc_c);
+}
+
+void Set_A_Duty(float duty)
+{
+	TIM1->CCR1 = (uint16_t)(duty * PWM_TIM_PERIOD);
+}
+
+void Set_B_Duty(float duty)
+{
+	TIM1->CCR2 = (uint16_t)(duty * PWM_TIM_PERIOD);
+}
+
+void Set_C_Duty(float duty)
+{
+	TIM1->CCR3 = (uint16_t)(duty * PWM_TIM_PERIOD);
 }
 
 /**

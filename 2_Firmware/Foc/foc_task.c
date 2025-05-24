@@ -21,12 +21,18 @@ void MotorControl_Init(void)
 	MotorControl.speed_Kp = 0.05f;
 	MotorControl.speed_Ki = 0.5f;
 	
-	MotorControl.pos_Kp = 0.1f;
+	MotorControl.pos_Kp = 10.0f;
 	MotorControl.pos_Ki = 0.0f;
+	MotorControl.pos_error_window = 0.1f;
 	
-	MotorControl.calib_current = 7.0f;
-	//MotorControl.current_limit = 30.0f;
-	MotorControl.speed_limit   = 100.0f;
+	MotorControl.calib_current = 10.0f;
+	MotorControl.current_limit = 20.0f;
+	MotorControl.speed_limit   = 300.0f;
+	
+	MotorControl.Acc = 300.0f;
+	MotorControl.Dec = 300.0f;
+	
+	MotorControl.posRefUpdated = true;
 	
 	MotorControl.motor_pole_pairs = 7;
 	
@@ -55,7 +61,7 @@ void FOC20kHzIRQHandler(void)
 	switch(MotorControl.ModeNow)
 	{
 		case Motor_Disable:
-			//PWM_TurnOnHighSides();
+			PWM_TurnOnHighSides();
 		break;
 		
 		case Current_Mode:

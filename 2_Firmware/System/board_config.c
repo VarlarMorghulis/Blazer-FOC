@@ -26,7 +26,7 @@ void Board_Init(void)
 	HAL_TIMEx_OCN_Start(&htim1, TIM_CHANNEL_2);
 	HAL_TIMEx_OCN_Start(&htim1, TIM_CHANNEL_3);
 
-	/*开启TIM8通道4PWM*/
+	/*开启TIM1通道4PWM*/
 	HAL_TIM_PWM_Start(&htim1,TIM_CHANNEL_4);
 	
 	/*使能ADC1注入组采样*/

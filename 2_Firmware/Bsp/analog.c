@@ -17,7 +17,7 @@ void Current_Cal(void)
 	   CurrentOffset.B_Offset<1948 || CurrentOffset.B_Offset>2148 ||
 	   CurrentOffset.C_Offset<1948 || CurrentOffset.C_Offset>2148	)
 	{
-		//Set_ErrorNow(CurrentOffset_Error);
+		Set_ErrorNow(CurrentOffset_Error);
 	}
 	
 	else
@@ -133,7 +133,7 @@ void Temperature_Update(void)
 {
 	HAL_ADC_Start(&hadc1);
 	temp_adc=(uint16_t)HAL_ADC_GetValue(&hadc1);
-	ntc_res=(float)((4095-temp_adc)/temp_adc)*3.3f;
+	ntc_res=(((float)(4095-temp_adc))/(float)temp_adc)*3.3f;
 	
 	uint8_t i=0;
 	

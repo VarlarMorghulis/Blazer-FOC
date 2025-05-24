@@ -202,6 +202,15 @@ void Task_Position_Mode(void)
 	float phase = Encoder_GetElePhase();
 	float phase_vel = Encoder_GetEleVel();
 
+	static float pos_ref_last;
+	
+	if(pos_ref_last != MotorControl.posRef)
+	{
+		MotorControl.posRefUpdated = true;
+	}
+	
+	pos_ref_last = MotorControl.posRef;
+	
 	if(++positionloop_count >= 4)
 	{
 		if(MotorControl.posRefUpdated == true)
